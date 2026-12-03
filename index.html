@@ -1,0 +1,1492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SentenceBridge — Sentence Formulation Practice</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --teal:    #2BBFB0;
+    --teal-dk: #1E9A8D;
+    --coral:   #FF6B6B;
+    --amber:   #FFB347;
+    --mint:    #D6F5F2;
+    --cream:   #FFFDF7;
+    --slate:   #3D4A5C;
+    --muted:   #8796A5;
+    --card-bg: #FFFFFF;
+    --shadow:  0 4px 24px rgba(43,191,176,.13);
+    --radius:  18px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--cream);
+    background-image:
+      radial-gradient(circle at 10% 20%, rgba(43,191,176,.10) 0%, transparent 50%),
+      radial-gradient(circle at 90% 80%, rgba(255,107,107,.08) 0%, transparent 50%);
+    min-height: 100vh;
+    color: var(--slate);
+  }
+
+  /* ── Header ── */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 32px;
+    background: white;
+    box-shadow: 0 2px 12px rgba(0,0,0,.06);
+    position: sticky; top: 0; z-index: 100;
+  }
+  .logo {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.7rem;
+    color: var(--teal);
+    letter-spacing: .5px;
+  }
+  .logo span { color: var(--coral); }
+  .header-actions { display: flex; gap: 10px; }
+  .btn-sm {
+    padding: 7px 16px; border-radius: 50px; border: none; cursor: pointer;
+    font-family: 'Nunito', sans-serif; font-weight: 700; font-size: .85rem;
+    transition: all .2s;
+  }
+  .btn-outline {
+    background: transparent; border: 2px solid var(--teal); color: var(--teal);
+  }
+  .btn-outline:hover { background: var(--mint); }
+  .btn-solid { background: var(--teal); color: white; }
+  .btn-solid:hover { background: var(--teal-dk); transform: translateY(-1px); }
+
+  /* ── Layout ── */
+  .container { max-width: 900px; margin: 0 auto; padding: 32px 20px; }
+
+  /* ── Tabs ── */
+  .tabs {
+    display: flex; gap: 6px; margin-bottom: 28px;
+    background: white; padding: 6px; border-radius: 50px;
+    box-shadow: var(--shadow); width: fit-content;
+  }
+  .tab {
+    padding: 9px 22px; border-radius: 50px; border: none; cursor: pointer;
+    font-family: 'Nunito', sans-serif; font-weight: 700; font-size: .9rem;
+    color: var(--muted); background: transparent; transition: all .25s;
+  }
+  .tab.active { background: var(--teal); color: white; box-shadow: 0 2px 10px rgba(43,191,176,.4); }
+
+  /* ── Section Cards ── */
+  .card {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 24px 28px;
+    margin-bottom: 20px;
+  }
+  .card-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.1rem; color: var(--slate); margin-bottom: 16px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .card-title .icon {
+    width: 32px; height: 32px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem;
+  }
+  .icon-teal  { background: var(--mint); }
+  .icon-coral { background: #FFE8E8; }
+  .icon-amber { background: #FFF3E0; }
+
+  /* ── Connector Chips ── */
+  .chip-grid {
+    display: flex; flex-wrap: wrap; gap: 8px;
+  }
+  .chip {
+    padding: 7px 16px; border-radius: 50px;
+    border: 2px solid #E8EEF3; background: white;
+    font-weight: 700; font-size: .9rem; cursor: pointer;
+    transition: all .2s; color: var(--slate);
+  }
+  .chip:hover { border-color: var(--teal); color: var(--teal); }
+  .chip.selected { background: var(--teal); color: white; border-color: var(--teal); }
+  .chip.causal.selected    { background: #2BBFB0; border-color: #2BBFB0; }
+  .chip.concessive.selected{ background: #FF6B6B; border-color: #FF6B6B; }
+  .chip.temporal.selected  { background: #FFB347; border-color: #FFB347; color: white; }
+  .chip.conditional.selected{ background: #A78BFA; border-color: #A78BFA; }
+
+  .category-label {
+    font-size: .75rem; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 1px; margin-bottom: 8px; margin-top: 14px;
+  }
+  .cat-causal    { color: var(--teal); }
+  .cat-concessive{ color: var(--coral); }
+  .cat-temporal  { color: var(--amber); }
+  .cat-conditional{ color: #A78BFA; }
+
+  /* ── Scaffold Levels ── */
+  .level-grid { display: flex; gap: 10px; flex-wrap: wrap; }
+  .level-btn {
+    flex: 1; min-width: 120px; padding: 14px 10px;
+    border-radius: 14px; border: 2px solid #E8EEF3;
+    background: white; cursor: pointer; text-align: center;
+    transition: all .2s;
+  }
+  .level-btn:hover { border-color: var(--teal); }
+  .level-btn.active { border-color: var(--teal); background: var(--mint); }
+  .level-num {
+    font-family: 'Fredoka One', cursive; font-size: 1.4rem;
+    color: var(--teal); display: block; margin-bottom: 4px;
+  }
+  .level-desc { font-size: .8rem; color: var(--muted); font-weight: 600; }
+
+  /* ── Practice Screen ── */
+  #practiceScreen { display: none; }
+  #practiceScreen.active { display: block; }
+
+  .target-word-banner {
+    background: linear-gradient(135deg, var(--teal), var(--teal-dk));
+    border-radius: var(--radius);
+    padding: 20px 28px;
+    margin-bottom: 22px;
+    display: flex; align-items: center; justify-content: space-between;
+    color: white; box-shadow: 0 6px 24px rgba(43,191,176,.35);
+  }
+  .target-label { font-size: .85rem; font-weight: 700; opacity: .85; }
+  .target-word {
+    font-family: 'Fredoka One', cursive;
+    font-size: 2.2rem; letter-spacing: 1px;
+  }
+  .target-type-badge {
+    background: rgba(255,255,255,.2); border-radius: 50px;
+    padding: 5px 14px; font-size: .8rem; font-weight: 700;
+  }
+
+  .idea-cards {
+    display: grid; grid-template-columns: 1fr auto 1fr;
+    align-items: center; gap: 14px; margin-bottom: 20px;
+  }
+  .idea-card {
+    background: white; border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 22px 20px; text-align: center;
+    border: 2px solid #E8EEF3;
+  }
+  .idea-card .emoji { font-size: 2.4rem; margin-bottom: 10px; display: block; }
+  .idea-card .idea-text {
+    font-weight: 700; font-size: 1.05rem; color: var(--slate); line-height: 1.4;
+  }
+  .idea-card .card-label {
+    font-size: .75rem; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 1px; color: var(--muted); margin-bottom: 8px;
+  }
+  .plus-circle {
+    width: 42px; height: 42px; border-radius: 50%;
+    background: var(--mint); display: flex; align-items: center;
+    justify-content: center; font-size: 1.4rem; color: var(--teal);
+    font-weight: 800; flex-shrink: 0;
+  }
+
+  /* ── Scaffold Box ── */
+  .scaffold-box {
+    border-radius: 14px; padding: 16px 20px; margin-bottom: 20px;
+    border-left: 4px solid var(--teal); background: var(--mint);
+    font-weight: 700; font-size: 1rem; color: var(--slate);
+    display: none;
+  }
+  .scaffold-box.visible { display: block; }
+  .scaffold-hint { font-size: .8rem; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
+
+  /* ── Recording Area ── */
+  .record-area { text-align: center; padding: 10px 0 6px; }
+  .record-btn {
+    width: 80px; height: 80px; border-radius: 50%;
+    background: var(--coral); border: none; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 1.8rem; color: white; transition: all .25s;
+    box-shadow: 0 6px 20px rgba(255,107,107,.4);
+  }
+  .record-btn:hover { transform: scale(1.07); box-shadow: 0 8px 28px rgba(255,107,107,.5); }
+  .record-btn.recording {
+    background: #c0392b; animation: pulse 1s infinite;
+  }
+  @keyframes pulse {
+    0%   { box-shadow: 0 0 0 0   rgba(192,57,43,.6); }
+    70%  { box-shadow: 0 0 0 18px rgba(192,57,43,0); }
+    100% { box-shadow: 0 0 0 0   rgba(192,57,43,0); }
+  }
+  .record-label {
+    display: block; margin-top: 10px;
+    font-weight: 700; font-size: .9rem; color: var(--muted);
+  }
+  .record-timer {
+    font-family: 'Fredoka One', cursive; font-size: 1.4rem;
+    color: var(--coral); margin-top: 4px; min-height: 28px;
+  }
+
+  /* ── Playback ── */
+  .playback-area {
+    display: none; background: #F8FFFE; border-radius: 14px;
+    padding: 14px 18px; margin-top: 14px; border: 2px solid var(--mint);
+    align-items: center; gap: 12px;
+  }
+  .playback-area.visible { display: flex; }
+  .play-btn {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: var(--teal); border: none; cursor: pointer;
+    color: white; font-size: 1rem; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    transition: all .2s;
+  }
+  .play-btn:hover { background: var(--teal-dk); }
+  .waveform-bar {
+    flex: 1; height: 36px; background: var(--mint); border-radius: 8px;
+    overflow: hidden; position: relative;
+  }
+  .waveform-fill {
+    height: 100%; background: linear-gradient(90deg, var(--teal), #5DD9D0);
+    border-radius: 8px; width: 0%; transition: width .1s linear;
+  }
+  .playback-label { font-weight: 700; font-size: .85rem; color: var(--muted); flex-shrink: 0; }
+
+  /* ── Scoring ── */
+  .score-row {
+    display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px;
+  }
+  .score-btn {
+    flex: 1; min-width: 110px; padding: 12px 10px; border-radius: 14px;
+    border: 2px solid #E8EEF3; background: white; cursor: pointer;
+    text-align: center; font-family: 'Nunito', sans-serif;
+    font-weight: 800; font-size: .85rem; transition: all .2s;
+    color: var(--slate);
+  }
+  .score-btn:hover { transform: translateY(-2px); }
+  .score-btn.correct   { border-color: #27AE60; background: #E8F8EF; color: #27AE60; }
+  .score-btn.partial   { border-color: #F39C12; background: #FEF9E7; color: #F39C12; }
+  .score-btn.incorrect { border-color: var(--coral); background: #FFE8E8; color: var(--coral); }
+  .score-btn.prompted  { border-color: #A78BFA; background: #F5F0FF; color: #7C3AED; }
+
+  textarea.notes {
+    width: 100%; border: 2px solid #E8EEF3; border-radius: 12px;
+    padding: 12px 14px; font-family: 'Nunito', sans-serif;
+    font-size: .9rem; resize: vertical; min-height: 70px;
+    transition: border .2s; outline: none; color: var(--slate);
+  }
+  textarea.notes:focus { border-color: var(--teal); }
+
+  .action-row { display: flex; gap: 10px; margin-top: 14px; }
+  .btn-next {
+    flex: 1; padding: 14px; border-radius: 50px; border: none;
+    background: var(--teal); color: white; font-family: 'Nunito', sans-serif;
+    font-weight: 800; font-size: 1rem; cursor: pointer;
+    transition: all .25s; box-shadow: 0 4px 16px rgba(43,191,176,.35);
+  }
+  .btn-next:hover { background: var(--teal-dk); transform: translateY(-2px); }
+  .btn-skip {
+    padding: 14px 24px; border-radius: 50px; border: 2px solid #E8EEF3;
+    background: white; font-family: 'Nunito', sans-serif;
+    font-weight: 700; font-size: .9rem; cursor: pointer; color: var(--muted);
+    transition: all .2s;
+  }
+  .btn-skip:hover { border-color: var(--muted); }
+
+  /* ── Progress Tab ── */
+  #progressScreen { display: none; }
+  #progressScreen.active { display: block; }
+
+  .progress-stats {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 14px; margin-bottom: 24px;
+  }
+  .stat-card {
+    background: white; border-radius: var(--radius); padding: 20px 18px;
+    box-shadow: var(--shadow); text-align: center;
+  }
+  .stat-num {
+    font-family: 'Fredoka One', cursive; font-size: 2rem; color: var(--teal);
+  }
+  .stat-label { font-size: .8rem; font-weight: 700; color: var(--muted); margin-top: 4px; }
+
+  .log-table {
+    width: 100%; border-collapse: collapse; font-size: .9rem;
+  }
+  .log-table th {
+    text-align: left; padding: 10px 14px; background: var(--mint);
+    color: var(--teal); font-weight: 800; font-size: .8rem;
+    text-transform: uppercase; letter-spacing: .5px;
+  }
+  .log-table th:first-child { border-radius: 10px 0 0 10px; }
+  .log-table th:last-child  { border-radius: 0 10px 10px 0; }
+  .log-table td { padding: 11px 14px; border-bottom: 1px solid #F0F4F7; }
+  .log-table tr:last-child td { border-bottom: none; }
+  .badge {
+    display: inline-block; padding: 3px 10px; border-radius: 50px;
+    font-size: .75rem; font-weight: 800;
+  }
+  .badge-correct   { background: #E8F8EF; color: #27AE60; }
+  .badge-partial   { background: #FEF9E7; color: #F39C12; }
+  .badge-incorrect { background: #FFE8E8; color: var(--coral); }
+  .badge-prompted  { background: #F5F0FF; color: #7C3AED; }
+
+  .empty-state {
+    text-align: center; padding: 48px 20px; color: var(--muted);
+  }
+  .empty-state .big { font-size: 3rem; margin-bottom: 12px; }
+  .empty-state p { font-weight: 700; }
+
+  /* ── Setup Screen ── */
+  #setupScreen { display: block; }
+  #setupScreen.hidden { display: none; }
+
+  .start-btn {
+    width: 100%; padding: 18px; border-radius: 50px; border: none;
+    background: linear-gradient(135deg, var(--teal), var(--teal-dk));
+    color: white; font-family: 'Fredoka One', cursive;
+    font-size: 1.25rem; letter-spacing: .5px; cursor: pointer;
+    box-shadow: 0 6px 24px rgba(43,191,176,.4); transition: all .25s;
+    margin-top: 8px;
+  }
+  .start-btn:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(43,191,176,.5); }
+
+  /* ── Toast ── */
+  .toast {
+    position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(80px);
+    background: var(--slate); color: white; padding: 12px 24px;
+    border-radius: 50px; font-weight: 700; font-size: .9rem;
+    box-shadow: 0 6px 24px rgba(0,0,0,.2); transition: transform .35s ease;
+    z-index: 200; white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* ── Confetti (tiny) ── */
+  .confetti-piece {
+    position: fixed; width: 10px; height: 10px;
+    border-radius: 2px; pointer-events: none; z-index: 300;
+    animation: confettiFall 1.4s ease-in forwards;
+  }
+  @keyframes confettiFall {
+    0%   { opacity: 1; transform: translateY(-10px) rotate(0deg); }
+    100% { opacity: 0; transform: translateY(80vh) rotate(720deg); }
+  }
+
+  @media (max-width: 600px) {
+    .idea-cards { grid-template-columns: 1fr; }
+    .plus-circle { display: none; }
+    .target-word { font-size: 1.6rem; }
+  }
+
+  /* ── Fit-to-screen layout (no page scrolling) ── */
+  html, body { height: 100%; }
+  body { height: 100dvh; min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
+  header { position: static; padding: 10px 24px; flex-shrink: 0; }
+  .logo { font-size: 1.4rem; }
+  .container { flex: 1; min-height: 0; width: 100%; padding: 12px 20px; display: flex; flex-direction: column; }
+  #setupScreen:not(.hidden), #practiceScreen.active, #progressScreen.active { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  #setupScreen { justify-content: center; }
+  #setupScreen .card { padding: 14px 22px; margin-bottom: 10px; }
+  #setupScreen .card-title { margin-bottom: 8px; }
+  #setupScreen .category-label { margin: 8px 0 5px; }
+  #setupScreen .chip { padding: 5px 14px; }
+  #setupScreen .level-btn { padding: 8px; }
+  .start-btn { padding: 13px; margin-top: 0; }
+
+  #practiceScreen.active { gap: 10px; }
+  .target-word-banner { padding: 10px 24px; margin: 0; }
+  .target-word { font-size: 1.8rem; line-height: 1.1; }
+  .idea-cards { margin: 0; gap: 10px; }
+  .idea-card { padding: 10px 16px; }
+  .idea-card .emoji { font-size: 1.9rem; margin-bottom: 2px; }
+  .idea-card .card-label { margin-bottom: 4px; }
+  .scaffold-box { margin: 0; padding: 8px 16px; }
+  .bottom-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1.5fr; gap: 12px; }
+  .bottom-grid .card { margin: 0; padding: 14px 18px; display: flex; flex-direction: column; min-height: 0; }
+  .bottom-grid .card-title { margin-bottom: 8px; }
+  .record-area { padding: 0; }
+  .record-btn { width: 64px; height: 64px; font-size: 1.5rem; }
+  .record-label { margin-top: 6px; }
+  .record-timer { min-height: 20px; font-size: 1.1rem; margin-top: 0; }
+  .playback-area { margin-top: 6px; padding: 8px 12px; }
+  .score-row { margin-bottom: 8px; }
+  .score-btn { padding: 9px 8px; }
+  textarea.notes { flex: 1; min-height: 40px; resize: none; }
+  .action-row { margin-top: 8px; }
+  .btn-next, .btn-skip { padding: 11px 20px; }
+
+  #progressScreen.active .progress-stats { margin-bottom: 12px; }
+  #progressScreen .stat-card { padding: 12px; }
+  #progressScreen > .card { flex: 1; min-height: 0; display: flex; flex-direction: column; margin-bottom: 0; }
+  #logArea { flex: 1; min-height: 0; overflow-y: auto; }
+
+  @media (max-width: 700px) {
+    body { height: auto; overflow: auto; }
+    .bottom-grid { grid-template-columns: 1fr; }
+    .idea-cards { grid-template-columns: 1fr; }
+  }
+  /* ── Larger sentence text and emojis (scale with window height so everything still fits) ── */
+  .idea-card .idea-text { font-size: clamp(1.2rem, 3.2vh, 1.7rem); line-height: 1.3; }
+  .idea-card .emoji { font-size: clamp(2.4rem, 6.5vh, 3.6rem); margin-bottom: 4px; }
+  /* ── Livelier setup screen ── */
+  .hero {
+    display: flex; align-items: center; justify-content: center; gap: 14px;
+    padding: 10px 22px; margin-bottom: 10px; border-radius: var(--radius);
+    background: linear-gradient(135deg, var(--mint), #FFF3E0 60%, #FFE8E8);
+    position: relative; z-index: 1;
+  }
+  .hero-emoji { font-size: 2.4rem; display: inline-block; animation: sway 3s ease-in-out infinite; }
+  .hero-title { font-family: 'Fredoka One', cursive; font-size: 1.5rem; color: var(--teal-dk); line-height: 1.15; }
+  .hero-sub { font-size: .9rem; font-weight: 700; color: var(--muted); }
+  @keyframes sway { 0%,100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+
+  #setupScreen .card { position: relative; z-index: 1; }
+  .category-label em { font-style: normal; font-weight: 700; text-transform: none; letter-spacing: 0; color: var(--muted); margin-left: 4px; }
+  .chip { transition: all .2s, transform .15s; }
+  .chip:hover { transform: translateY(-2px) rotate(-2deg); box-shadow: 0 4px 10px rgba(0,0,0,.08); }
+  .chip.selected { animation: pop .3s ease; }
+  .chip.selected::before { content: "✓ "; }
+  @keyframes pop { 0% { transform: scale(.85); } 60% { transform: scale(1.12); } 100% { transform: scale(1); } }
+  .level-btn:hover { transform: translateY(-2px); }
+  .level-btn.active { animation: pop .3s ease; box-shadow: 0 4px 14px rgba(43,191,176,.25); }
+  .start-btn { animation: wiggle 2.8s ease-in-out infinite; position: relative; z-index: 1; }
+  .start-btn:hover { animation: none; }
+  @keyframes wiggle { 0%,88%,100% { transform: scale(1); } 92% { transform: scale(1.03) rotate(-.6deg); } 96% { transform: scale(1.03) rotate(.6deg); } }
+
+  .deco { position: fixed; font-size: 2.2rem; opacity: .35; pointer-events: none; z-index: 0; animation: floaty 6s ease-in-out infinite; }
+  .d1 { left: 4%;  top: 22%; }              .d2 { left: 9%;  bottom: 18%; animation-delay: -2s; }
+  .d3 { left: 3%;  top: 55%; animation-delay: -4s; }  .d4 { right: 4%; top: 25%; animation-delay: -1s; }
+  .d5 { right: 8%; bottom: 20%; animation-delay: -3s; } .d6 { right: 3%; top: 58%; animation-delay: -5s; }
+  @keyframes floaty { 0%,100% { transform: translateY(0) rotate(-5deg); } 50% { transform: translateY(-14px) rotate(5deg); } }
+  @media (max-width: 1000px) { .deco { display: none; } }
+  /* ── Bigger SentenceBridge title ── */
+  .logo { font-size: clamp(2rem, 4.5vh, 2.8rem); line-height: 1.1; }
+  header { padding: 8px 24px; }
+  /* ── Short screens (Chromebooks): top-align, tighten, and never clip ── */
+  #setupScreen { justify-content: flex-start; overflow-y: auto; }
+  #practiceScreen.active { overflow-y: auto; }
+  @media (max-height: 780px) {
+    .logo { font-size: 1.9rem; }
+    header { padding: 4px 20px; }
+    .container { padding: 8px 16px; }
+    .hero { padding: 6px 16px; margin-bottom: 8px; }
+    .hero-emoji { font-size: 1.8rem; }
+    .hero-title { font-size: 1.2rem; }
+    .hero-sub { display: none; }
+    #setupScreen .card { padding: 8px 16px; margin-bottom: 8px; }
+    #setupScreen .card-title { margin-bottom: 4px; font-size: .95rem; }
+    #setupScreen .category-label { margin: 4px 0 3px; font-size: .72rem; }
+    #setupScreen .chip { padding: 3px 11px; font-size: .85rem; }
+    #setupScreen .level-btn { padding: 4px 8px; }
+    #setupScreen .level-desc { font-size: .72rem; }
+    .start-btn { padding: 9px; font-size: 1rem; }
+    .deco { display: none; }
+  }
+  @media (max-height: 640px) {
+    .hero { display: none; }
+    .logo { font-size: 1.6rem; }
+    #setupScreen .card { padding: 6px 14px; margin-bottom: 6px; }
+    #setupScreen .chip { padding: 2px 10px; font-size: .8rem; }
+  }
+  /* ── Larger setup-screen text that scales with window height, no wiggle ── */
+  .start-btn { animation: none; font-size: clamp(1.05rem, 2.8vh, 1.4rem); padding: clamp(10px, 1.8vh, 16px); }
+  #setupScreen .card { padding: clamp(8px, 1.6vh, 18px) 22px; margin-bottom: clamp(6px, 1.2vh, 14px); }
+  #setupScreen .card-title { font-size: clamp(1rem, 2.6vh, 1.4rem); margin-bottom: clamp(4px, 1vh, 10px); }
+  #setupScreen .category-label { font-size: clamp(.78rem, 1.9vh, 1.05rem); margin: clamp(4px, 1vh, 10px) 0 clamp(3px, .7vh, 6px); }
+  #setupScreen .chip { font-size: clamp(.9rem, 2.4vh, 1.25rem); padding: clamp(4px, .9vh, 9px) clamp(12px, 1.6vh, 18px); }
+  #setupScreen .level-btn { padding: clamp(5px, 1.2vh, 12px) 10px; }
+  #setupScreen .level-num { font-size: clamp(1rem, 2.6vh, 1.4rem); }
+  #setupScreen .level-desc { font-size: clamp(.78rem, 1.9vh, 1.05rem); }
+  .hero-title { font-size: clamp(1.2rem, 3.2vh, 1.8rem); }
+  .hero-sub { font-size: clamp(.9rem, 2vh, 1.1rem); }
+  /* ── Level 3 word bank ── */
+  .word-bank { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 6px 0; }
+  .bank-btn {
+    font-family: inherit; font-weight: 800; cursor: pointer;
+    font-size: clamp(1.1rem, 3vh, 1.6rem);
+    padding: clamp(6px, 1.2vh, 12px) clamp(14px, 2.2vh, 28px);
+    border: 3px solid var(--teal); background: #fff; color: var(--teal-dk);
+    border-radius: 14px; transition: transform .15s, background .2s;
+  }
+  .bank-btn:hover:not(:disabled) { transform: translateY(-3px); background: var(--mint); }
+  .bank-btn.right { background: #2BBFB0; color: #fff; border-color: #1E9A8D; transform: scale(1.08); }
+  .bank-btn.wrong { background: #FFE0E0; border-color: #FF6B6B; color: #C0392B; animation: shake .4s; }
+  .bank-btn:disabled:not(.right) { opacity: .45; cursor: default; }
+  @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+  #practiceScreen.lvl3 .scaffold-box { text-align: center; }
+  #practiceScreen.lvl3 textarea.notes { display: none; }
+  /* ── Compact practice screen: everything visible, no scrolling ── */
+  #practiceScreen.active { gap: clamp(6px, 1.2vh, 12px); }
+  .target-word-banner { padding: clamp(4px, 1vh, 10px) 20px; }
+  .target-word { font-size: clamp(1.3rem, 3.4vh, 1.9rem); }
+  .target-label { font-size: .7rem; }
+  .idea-card { display: flex; align-items: center; justify-content: center; gap: 14px; text-align: left; padding: clamp(4px, 1vh, 10px) 14px; }
+  .idea-card .card-label { display: none; }
+  .idea-card .emoji { margin: 0; flex-shrink: 0; }
+  .plus-circle { width: clamp(30px, 5vh, 44px); height: clamp(30px, 5vh, 44px); font-size: 1.1rem; }
+  .scaffold-box { padding: clamp(4px, 1vh, 8px) 16px; }
+  .scaffold-hint { margin-bottom: 2px; font-size: .75rem; }
+  .word-bank { margin: 2px 0; }
+  .bank-btn { padding: clamp(4px, .9vh, 10px) clamp(14px, 2.2vh, 28px); }
+
+  .bottom-grid { flex: 0 0 auto; grid-template-columns: 1fr 1.6fr; gap: 10px; }
+  .bottom-grid .card { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 12px; padding: clamp(6px, 1.2vh, 12px) 14px; }
+  .bottom-grid .card-title { display: none; }
+  .record-area { display: flex; align-items: center; gap: 10px; }
+  .record-btn { width: clamp(44px, 8vh, 60px); height: clamp(44px, 8vh, 60px); font-size: 1.3rem; flex-shrink: 0; }
+  .record-label { margin: 0; font-size: .85rem; }
+  .record-timer { min-height: 0; margin: 0; }
+  .playback-area { margin: 0; padding: 6px 10px; min-width: 180px; }
+  .score-row { display: flex; gap: 8px; margin: 0; }
+  .score-btn { flex: 1; white-space: nowrap; padding: clamp(6px, 1.2vh, 10px) 14px; }
+  .action-row { display: flex; gap: 8px; margin: 0; }
+  /* ── Fill the practice screen, restore labels/titles and level descriptions ── */
+  #setupScreen .level-desc { display: block; }
+  #practiceScreen.active { gap: clamp(8px, 1.6vh, 16px); }
+  .idea-cards { flex: 2 1 0; min-height: 0; }
+  .idea-card { flex-direction: column; justify-content: center; text-align: center; gap: 4px; padding: clamp(6px, 1.4vh, 14px) 16px; }
+  .idea-card .card-label { display: block; }
+  .idea-card .emoji { font-size: clamp(2.6rem, 8vh, 4.4rem); }
+  .idea-card .idea-text { font-size: clamp(1.3rem, 3.6vh, 2rem); }
+  .plus-circle { width: clamp(34px, 6vh, 52px); height: clamp(34px, 6vh, 52px); }
+  .bottom-grid { flex: 1.2 1 0; min-height: 0; }
+  .bottom-grid .card { flex-direction: column; flex-wrap: nowrap; justify-content: center; gap: clamp(4px, 1vh, 10px); padding: clamp(8px, 1.6vh, 16px) 18px; }
+  .bottom-grid .card-title { display: flex; margin: 0; justify-content: center; }
+  .record-area { flex-direction: column; gap: 4px; }
+  .record-btn { width: clamp(52px, 9vh, 72px); height: clamp(52px, 9vh, 72px); }
+  .score-row { width: 100%; }
+  .score-btn { font-size: clamp(1rem, 2.4vh, 1.3rem); padding: clamp(8px, 1.8vh, 16px) 12px; }
+  .action-row { width: 100%; }
+  .action-row button { flex: 1; }
+  /* ── Progress bar ── */
+  .progress-wrap { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+  .progress-label { font-weight: 800; color: var(--teal-dk); font-size: clamp(.9rem, 2.2vh, 1.2rem); white-space: nowrap; }
+  .progress-track { flex: 1; height: clamp(12px, 2.2vh, 20px); background: #E3EEEC; border-radius: 99px; overflow: hidden; }
+  .progress-fill { height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, #2BBFB0, #FFB347); transition: width .6s ease; }
+  .progress-flag { font-size: clamp(1.2rem, 3vh, 1.7rem); }
+  /* ── Auto-fit practice screen (laptop, desktop, iPad): sizes scale by --k, set by fitPractice() ── */
+  .container { padding: 8px 16px; }
+  #practiceScreen { --k: 1; }
+  #practiceScreen.active { overflow: hidden; gap: calc(var(--k) * clamp(6px, 1.4vh, 14px)); }
+  #practiceScreen .target-word-banner { padding: calc(var(--k) * clamp(4px, 1vh, 10px)) 20px; flex-shrink: 0; }
+  #practiceScreen .target-word { font-size: calc(var(--k) * clamp(1.2rem, 3.4vh, 2rem)); }
+  #practiceScreen .target-label { font-size: calc(var(--k) * .7rem); }
+  #practiceScreen .progress-label { font-size: calc(var(--k) * clamp(.85rem, 2.2vh, 1.2rem)); }
+  #practiceScreen .progress-track { height: calc(var(--k) * clamp(10px, 2vh, 18px)); }
+  #practiceScreen .progress-flag { font-size: calc(var(--k) * clamp(1.1rem, 3vh, 1.7rem)); }
+  #practiceScreen .idea-cards { flex: 2 1 auto; min-height: auto; gap: calc(var(--k) * 10px); }
+  #practiceScreen .idea-card { padding: calc(var(--k) * clamp(4px, 1.2vh, 12px)) 14px; gap: calc(var(--k) * 4px); }
+  #practiceScreen .idea-card .card-label { font-size: calc(var(--k) * .75rem); margin: 0; }
+  #practiceScreen .idea-card .emoji { font-size: calc(var(--k) * clamp(2.2rem, 8vh, 4.4rem)); line-height: 1.1; }
+  #practiceScreen .idea-card .idea-text { font-size: calc(var(--k) * clamp(1.1rem, 3.6vh, 2rem)); }
+  #practiceScreen .plus-circle { width: calc(var(--k) * clamp(30px, 6vh, 50px)); height: calc(var(--k) * clamp(30px, 6vh, 50px)); font-size: calc(var(--k) * 1.2rem); }
+  #practiceScreen .scaffold-box { padding: calc(var(--k) * clamp(4px, 1vh, 8px)) 16px; font-size: calc(var(--k) * clamp(.95rem, 2.4vh, 1.3rem)); flex-shrink: 0; }
+  #practiceScreen .scaffold-hint { font-size: calc(var(--k) * .8rem); margin-bottom: calc(var(--k) * 2px); }
+  #practiceScreen .word-bank { gap: calc(var(--k) * 8px); margin: calc(var(--k) * 2px) 0; }
+  #practiceScreen .bank-btn { font-size: calc(var(--k) * clamp(1rem, 3vh, 1.6rem)); padding: calc(var(--k) * clamp(4px, .9vh, 10px)) calc(var(--k) * clamp(14px, 2.2vh, 28px)); }
+  #practiceScreen .bottom-grid { flex: 1.2 1 auto; min-height: auto; gap: calc(var(--k) * 10px); }
+  #practiceScreen .bottom-grid .card { padding: calc(var(--k) * clamp(6px, 1.4vh, 14px)) 16px; gap: calc(var(--k) * clamp(4px, 1vh, 10px)); min-height: auto; }
+  #practiceScreen .bottom-grid .card-title { font-size: calc(var(--k) * 1.05rem); }
+  #practiceScreen .bottom-grid .card-title .icon { width: calc(var(--k) * 28px); height: calc(var(--k) * 28px); font-size: calc(var(--k) * 1rem); }
+  #practiceScreen .record-btn { width: calc(var(--k) * clamp(48px, 9vh, 72px)); height: calc(var(--k) * clamp(48px, 9vh, 72px)); font-size: calc(var(--k) * 1.4rem); }
+  #practiceScreen .record-label { font-size: calc(var(--k) * .9rem); }
+  #practiceScreen .record-timer { font-size: calc(var(--k) * 1rem); }
+  #practiceScreen .playback-area { padding: calc(var(--k) * 6px) 10px; }
+  #practiceScreen .score-btn { font-size: calc(var(--k) * clamp(.95rem, 2.4vh, 1.3rem)); padding: calc(var(--k) * clamp(6px, 1.6vh, 14px)) 12px; }
+  #practiceScreen .btn-next, #practiceScreen .btn-skip { font-size: calc(var(--k) * 1rem); padding: calc(var(--k) * clamp(6px, 1.4vh, 12px)) 16px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Sentence<span>Bridge</span></div>
+  <div class="header-actions">
+    <button class="btn-sm btn-outline" onclick="toggleSound(this)">🔊 Sound</button>
+    <button class="btn-sm btn-outline" onclick="showTab('setup')">⚙ Setup</button>
+    <button class="btn-sm btn-solid"   onclick="showTab('progress')">📊 Progress</button>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- ══ SETUP SCREEN ══ -->
+  <div id="setupScreen">
+
+    <div class="deco d1">🌉</div><div class="deco d2">⭐</div><div class="deco d3">💬</div>
+    <div class="deco d4">🧩</div><div class="deco d5">✨</div><div class="deco d6">🎈</div>
+
+    <div class="hero">
+      <div class="hero-emoji">🌉</div>
+      <div>
+        <div class="hero-title">Build a bridge between two ideas!</div>
+        <div class="hero-sub">Pick your connector words, choose a level, then join the sentences.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon icon-teal">🎯</span> Choose Connector Words</div>
+      <div class="category-label cat-causal">🔗 Causal <em>shows why</em></div>
+      <div class="chip-grid" id="causalChips"></div>
+      <div class="category-label cat-concessive">⚖️ Concessive <em>shows contrast</em></div>
+      <div class="chip-grid" id="concessiveChips"></div>
+      <div class="category-label cat-temporal">⏰ Temporal <em>shows when</em></div>
+      <div class="chip-grid" id="temporalChips"></div>
+      <div class="category-label cat-conditional">🔀 Conditional <em>shows what if</em></div>
+      <div class="chip-grid" id="conditionalChips"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon icon-amber">📶</span> Scaffolding Level</div>
+      <div class="level-grid">
+        <button class="level-btn active" onclick="setLevel(1, this)">
+          <span class="level-num">🌱 1</span>
+          <span class="level-desc">Sentence starter provided</span>
+        </button>
+        <button class="level-btn" onclick="setLevel(2, this)">
+          <span class="level-num">🌿 2</span>
+          <span class="level-desc">Connector word shown only</span>
+        </button>
+        <button class="level-btn" onclick="setLevel(3, this)">
+          <span class="level-num">🌳 3</span>
+          <span class="level-desc">Pick the best word from a word bank</span>
+        </button>
+      </div>
+    </div>
+
+    <button class="start-btn" id="startBtn" onclick="startSession()">▶ Start Practice</button>
+  </div>
+
+  <!-- ══ PRACTICE SCREEN ══ -->
+  <div id="practiceScreen">
+
+    <!-- Target Word Banner -->
+    <div class="target-word-banner" id="targetBanner">
+      <div>
+        <div class="target-label" id="targetLabel">TARGET CONNECTOR</div>
+        <div class="target-word" id="targetWordDisplay">—</div>
+      </div>
+      <div class="target-type-badge" id="targetTypeBadge">—</div>
+    </div>
+
+    <!-- Progress -->
+    <div class="progress-wrap">
+      <span class="progress-label" id="progressLabel">Sentence 1 of 10</span>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      <span class="progress-flag">🏁</span>
+    </div>
+
+    <!-- Idea Cards -->
+    <div class="idea-cards">
+      <div class="idea-card">
+        <div class="card-label">Idea A</div>
+        <span class="emoji" id="emojiA">🌧️</span>
+        <div class="idea-text" id="ideaA">—</div>
+      </div>
+      <div class="plus-circle">+</div>
+      <div class="idea-card">
+        <div class="card-label">Idea B</div>
+        <span class="emoji" id="emojiB">⚽</span>
+        <div class="idea-text" id="ideaB">—</div>
+      </div>
+    </div>
+
+    <!-- Scaffold Box -->
+    <div class="scaffold-box" id="scaffoldBox">
+      <div class="scaffold-hint" id="scaffoldHint">💡 Try starting with…</div>
+      <div class="word-bank" id="wordBank"></div>
+      <span id="scaffoldText"></span>
+    </div>
+
+    <div class="bottom-grid">
+    <!-- Recording -->
+    <div class="card" style="text-align:center">
+      <div class="card-title" style="justify-content:center"><span class="icon icon-coral">🎙️</span> Student Response</div>
+      <div class="record-area">
+        <button class="record-btn" id="recordBtn" onclick="toggleRecord()">🎙️</button>
+        <span class="record-label" id="recordLabel">Tap to Record</span>
+        <div class="record-timer" id="recordTimer"></div>
+      </div>
+      <div class="playback-area" id="playbackArea">
+        <button class="play-btn" id="playBtn" onclick="playRecording()">▶</button>
+        <div class="waveform-bar"><div class="waveform-fill" id="waveformFill"></div></div>
+        <span class="playback-label" id="playbackDuration">0:00</span>
+      </div>
+    </div>
+
+    <!-- Therapist Scoring -->
+    <div class="card">
+      <div class="card-title"><span class="icon icon-teal">✏️</span> Therapist Scoring</div>
+      <div class="score-row">
+        <button class="score-btn" id="sc-correct"   onclick="setScore('correct',   this)">✅ Correct</button>
+        <button class="score-btn" id="sc-incorrect" onclick="setScore('incorrect', this)">❌ Incorrect</button>
+      </div>
+      <div class="action-row">
+        <button class="btn-skip" onclick="skipCard()">⟳ Skip</button>
+        <button class="btn-next" onclick="nextCard()">Next Card →</button>
+      </div>
+    </div>
+    </div>
+
+  </div>
+
+  <!-- ══ PROGRESS SCREEN ══ -->
+  <div id="progressScreen">
+    <div class="progress-stats">
+      <div class="stat-card">
+        <div class="stat-num" id="statTotal">0</div>
+        <div class="stat-label">Total Attempts</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="statCorrect" style="color:#27AE60">0</div>
+        <div class="stat-label">Correct</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="statPartial" style="color:#F39C12">0</div>
+        <div class="stat-label">Partial</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="statPct">0%</div>
+        <div class="stat-label">Accuracy</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title" style="justify-content:space-between">
+        <span><span class="icon icon-teal" style="display:inline-flex">📋</span> Session Log</span>
+        <button class="btn-sm btn-outline" onclick="clearLog()" style="font-size:.75rem">Clear</button>
+      </div>
+      <div id="logArea">
+        <div class="empty-state">
+          <div class="big">📝</div>
+          <p>No attempts yet — start a session!</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══ DATA ══════════════════════════════════════════════════════════════
+
+const CONNECTORS = {
+  causal:      ["because","so","therefore","since","as a result"],
+  concessive:  ["although","even though","despite","however","nevertheless"],
+  temporal:    ["until","before","after","when","whenever","while","as soon as"],
+  conditional: ["if","unless","as long as","provided that","in case"]
+};
+
+const P = (a,b,eA,eB,n) => ({a,b,eA,eB,n});
+
+// Each connector draws only from prompts whose meaning fits it.
+// cause: A = reason, B = result | contrast: A = expected obstacle, B = surprising result (n = noun phrase for "despite")
+// sequence: A happens first, B next | duration: A keeps going until B | habit: A triggers B every time
+// simultaneous: A and B at once | condition: if A, then B | unless: B happens if A does NOT
+// permission: B allowed only if A | precaution: A done in case B happens
+const BANK = {
+  cause: [
+    P("It was raining outside","They stayed inside","🌧️","🏠"),
+    P("He didn't study","He failed the test","😬","📝"),
+    P("She forgot her umbrella","She got soaked","☂️","💧"),
+    P("The store was closed","They went to a different one","🔒","🛒"),
+    P("The movie was too scary","She covered her eyes","😱","🙈"),
+    P("The dog barked loudly","The baby woke up","🐕","👶")
+  ],
+  contrast: [
+    P("It was raining","They played outside","🌧️","⚽","the rain"),
+    P("She was very tired","She finished her homework","😴","📚","being very tired"),
+    P("The water was freezing","They jumped in the lake","🥶","🏊","the freezing water"),
+    P("The puzzle was difficult","She solved it quickly","🧩","✅","the difficult puzzle"),
+    P("He studied very hard","He did poorly on the test","📖","😟","studying very hard")
+  ],
+  sequence: [
+    P("She finished her homework","She watched TV","📚","📺"),
+    P("He brushed his teeth","He went to bed","🪥","🛏️"),
+    P("They arrived at the park","They ran to the swings","🚗","🛝"),
+    P("The bell rang","The students lined up","🔔","🧒"),
+    P("She finished her dinner","She asked for dessert","🍽️","🍰")
+  ],
+  duration: [
+    P("They waited patiently","The bread was ready","⏳","🍞"),
+    P("The kids played outside","It got dark","⚽","🌙"),
+    P("He kept practicing","He played the song perfectly","🎸","🎶"),
+    P("She read her book","The bus arrived","📖","🚌")
+  ],
+  habit: [
+    P("It rains","The kids splash in puddles","🌧️","💦"),
+    P("Grandma visits","She bakes cookies","👵","🍪"),
+    P("The doorbell rings","The dog barks","🔔","🐕"),
+    P("He feels nervous","He takes a deep breath","😰","😮‍💨")
+  ],
+  simultaneous: [
+    P("Dad cooked dinner","Mom set the table","🍳","🍽️"),
+    P("She listened to music","She cleaned her room","🎧","🧹"),
+    P("He waited for the bus","He read a comic book","🚏","📚"),
+    P("It snowed outside","They drank hot chocolate","❄️","☕")
+  ],
+  condition: [
+    P("It rains tomorrow","We will cancel the picnic","🌧️","🧺"),
+    P("You heat ice","It melts","🔥","🧊"),
+    P("She practices every day","She will get better","🎹","📈"),
+    P("You mix blue and yellow","You get green","🎨","🟢")
+  ],
+  unless: [
+    P("You study for the test","You will fail it","📖","📝"),
+    P("You water the plant","It will die","🪴","🥀"),
+    P("We leave right now","We will miss the bus","🏃","🚌"),
+    P("You wear a coat","You will be cold","🧥","🥶")
+  ],
+  permission: [
+    P("He eats his vegetables","He can have dessert","🥦","🍰"),
+    P("You clean your room","You can play outside","🧹","⚽"),
+    P("She wears a helmet","She can ride her bike","⛑️","🚲"),
+    P("They stay quiet","They can watch the movie","🤫","🎬")
+  ],
+  precaution: [
+    P("She packed an umbrella","It might rain","☂️","🌧️"),
+    P("He brought a snack","He might get hungry","🍎","😋"),
+    P("They wrote down the address","They might forget it","📝","🤔"),
+    P("She charged her phone","The power might go out","🔋","💡")
+  ]
+};
+
+// More prompts so every type has 10 (enough for a 10-sentence single-connector session)
+const EXTRA = {
+  cause: [
+    P("The soup was too hot","He waited before eating","🍲","⏳"),
+    P("She was hungry","She made a sandwich","😋","🥪"),
+    P("The alarm didn't ring","He overslept","⏰","😴"),
+    P("It snowed all night","School was canceled","❄️","🏫")
+  ],
+  contrast: [
+    P("The test was hard","She got a perfect score","📝","💯","the hard test"),
+    P("He was scared of heights","He climbed the tall tree","😨","🌳","being scared of heights"),
+    P("The soup was hot","He ate it all","🍲","😋","the hot soup"),
+    P("It was late","They kept playing","🌙","🎮","the late hour"),
+    P("The hill was steep","She rode her bike to the top","⛰️","🚲","the steep hill")
+  ],
+  sequence: [
+    P("He put on his shoes","He walked out the door","👟","🚪"),
+    P("The sun came up","The birds began to sing","🌅","🐦"),
+    P("She opened the present","She smiled with joy","🎁","😊"),
+    P("The teacher finished reading","The class asked questions","📖","🙋"),
+    P("They washed the car","They dried it with a towel","🚗","🧽")
+  ],
+  duration: [
+    P("She ran","She was out of breath","🏃","😮‍💨"),
+    P("The baby cried","Her mom picked her up","👶","🤱"),
+    P("He kept digging","He found the treasure","⛏️","💎"),
+    P("They sang loudly","The song ended","🎤","🎵"),
+    P("The kids built a sandcastle","The tide came in","🏖️","🌊"),
+    P("Dad drove carefully","They reached the hotel","🚗","🏨")
+  ],
+  habit: [
+    P("The sun comes out","The flowers open","☀️","🌸"),
+    P("She gets a good grade","She does a happy dance","💯","💃"),
+    P("He hears thunder","He hides under the blanket","⛈️","🛏️"),
+    P("It is her birthday","She wears a party hat","🎂","🎉"),
+    P("The ice cream truck comes","The kids run outside","🍦","🏃"),
+    P("We visit the beach","We build a sandcastle","🏖️","🏰")
+  ],
+  simultaneous: [
+    P("She did her homework","The rain tapped the window","📚","🌧️"),
+    P("He brushed his teeth","He hummed a song","🪥","🎵"),
+    P("They walked to school","They talked about the game","🚶","⚽"),
+    P("The baby slept","Her mom folded laundry","👶","🧺"),
+    P("The band played","The crowd danced","🎸","💃"),
+    P("He painted the fence","His sister watered the garden","🖌️","🌷")
+  ],
+  condition: [
+    P("You press the button","The light turns on","🔘","💡"),
+    P("It snows tonight","School might be closed","❄️","🏫"),
+    P("She misses the bus","She will walk to school","🚌","🚶"),
+    P("The plant gets sunlight","It will grow tall","☀️","🌱"),
+    P("He drops the glass","It will break","🥛","💥"),
+    P("We finish early","We can go to the park","⏰","🛝")
+  ],
+  unless: [
+    P("You charge your phone","It will die","🔌","📱"),
+    P("We hurry","We will be late for school","🏃","🏫"),
+    P("You feed the fish","They will get hungry","🐟","🍽️"),
+    P("He wears sunscreen","He will get sunburned","🧴","☀️"),
+    P("You lock the door","Someone could walk in","🔒","🚪"),
+    P("The rain stops","The game will be canceled","🌧️","🏟️")
+  ],
+  permission: [
+    P("She finishes her chores","She can watch TV","🧽","📺"),
+    P("You hold my hand","You can cross the street","🤝","🚸"),
+    P("He asks politely","He can borrow the book","🙏","📕"),
+    P("They bring a permission slip","They can go on the trip","📄","🚌"),
+    P("You share the toys","You can keep playing","🧸","🎲"),
+    P("She practices the piano","She can join the band","🎹","🎺")
+  ],
+  precaution: [
+    P("He wore a jacket","It might get cold","🧥","🥶"),
+    P("She saved extra money","She might need it","💰","🛍️"),
+    P("They packed water","They might get thirsty","💧","🥵"),
+    P("He set two alarms","He might oversleep","⏰","😴"),
+    P("She brought a book","She might get bored","📖","😐"),
+    P("They carried a flashlight","It might get dark","🔦","🌙")
+  ]
+};
+Object.keys(EXTRA).forEach(k => BANK[k].push(...EXTRA[k]));
+
+const TYPE_OF = {
+  "because":"cause","since":"cause","so":"cause","therefore":"cause","as a result":"cause",
+  "although":"contrast","even though":"contrast","despite":"contrast","however":"contrast","nevertheless":"contrast",
+  "until":"duration","before":"sequence","after":"sequence","when":"sequence","as soon as":"sequence",
+  "whenever":"habit","while":"simultaneous",
+  "if":"condition","unless":"unless","as long as":"permission","provided that":"permission","in case":"precaution"
+};
+
+// Level 3 word bank: wrong choices are drawn only from relationship types that do NOT fit the sentence
+const DISTRACT = {
+  cause:        ["although","even though","unless","until","nevertheless","despite","in case"],
+  contrast:     ["because","so","therefore","as a result","unless","as long as","in case"],
+  sequence:     ["unless","in case","until","despite","even though"],
+  duration:     ["because","so","therefore","however","unless","in case","as a result"],
+  habit:        ["unless","in case","until","despite","nevertheless"],
+  simultaneous: ["unless","in case","provided that","despite","nevertheless"],
+  condition:    ["although","nevertheless","despite","even though","until"],
+  unless:       ["because","so","therefore","as a result","whenever","after"],
+  permission:   ["although","even though","nevertheless","despite","in case","until"],
+  precaution:   ["although","even though","nevertheless","despite","until","as soon as"]
+};
+const shuffle = arr => [...arr].sort(() => Math.random() - .5);
+function makeBank(word) {
+  const wrong = shuffle(DISTRACT[TYPE_OF[word]].filter(w => w !== word)).slice(0, 4);
+  return shuffle([word, ...wrong]);
+}
+
+function starterFor(w, p) {
+  const lo = t => t.charAt(0).toLowerCase() + t.slice(1);
+  switch (w) {
+    case "before":        return `Before ${lo(p.b)}, …`;
+    case "despite":       return `Despite ${p.n}, …`;
+    case "so":            return `${p.a}, so …`;
+    case "therefore":     return `${p.a}; therefore, …`;
+    case "as a result":   return `${p.a}. As a result, …`;
+    case "however":       return `${p.a}; however, …`;
+    case "nevertheless":  return `${p.a}; nevertheless, …`;
+    case "until":
+    case "in case":       return `${p.a} ${w} …`;
+    default:              return `${capitalize(w)} ${lo(p.a)}, …`;
+  }
+}
+
+// ══ STATE ═════════════════════════════════════════════════════════════
+
+let selectedWords = new Set(["although","until","because","if"]);
+let scaffoldLevel = 1;
+let sessionWords  = [];
+let sessionQueue  = [];
+let currentItem   = null; // { word, category, prompt }
+let currentScore  = null;
+let sessionLog    = [];
+
+// Recording state
+let mediaRecorder = null;
+let audioChunks   = [];
+let audioBlob     = null;
+let audioURL      = null;
+let audioEl       = null;
+let isRecording   = false;
+let recInterval   = null;
+let recSeconds    = 0;
+let playInterval  = null;
+
+// ══ INIT ══════════════════════════════════════════════════════════════
+
+function buildChips() {
+  for (const [cat, words] of Object.entries(CONNECTORS)) {
+    const container = document.getElementById(cat + "Chips");
+    container.innerHTML = "";
+    words.forEach(w => {
+      const c = document.createElement("button");
+      c.className = `chip ${cat}${selectedWords.has(w) ? " selected" : ""}`;
+      c.textContent = w;
+      c.onclick = () => toggleWord(w, cat, c);
+      container.appendChild(c);
+    });
+  }
+}
+
+function toggleWord(word, cat, el) {
+  if (selectedWords.has(word)) {
+    if (selectedWords.size === 1) { showToast("Select at least one word!"); return; }
+    selectedWords.delete(word);
+    el.classList.remove("selected");
+    updateStartLabel();
+  } else {
+    selectedWords.add(word);
+    el.classList.add("selected");
+    updateStartLabel();
+  }
+}
+
+function updateStartLabel() {
+  const n = selectedWords.size;
+  const total = scaffoldLevel === 3 ? 20 : (n === 1 ? 10 : n * 5);
+  document.getElementById("startBtn").textContent = `▶ Start Practice · ${total} sentences`;
+}
+
+function setLevel(n, btn) {
+  scaffoldLevel = n;
+  document.querySelectorAll(".level-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  updateStartLabel();
+}
+
+// ══ SESSION ═══════════════════════════════════════════════════════════
+
+function startSession() {
+  if (selectedWords.size === 0) { showToast("Please select at least one connector word."); return; }
+
+  // Levels 1-2: 10 sentences for one connector, else 5 per connector. Level 3: 20 sentences total.
+  const words = shuffle([...selectedWords]);
+  const counts = words.map((w, i) => scaffoldLevel === 3
+    ? Math.floor(20 / words.length) + (i < 20 % words.length ? 1 : 0)
+    : (words.length === 1 ? 10 : 5));
+  const pools = {};
+  sessionQueue = [];
+  words.forEach((word, i) => {
+    const type = TYPE_OF[word];
+    const taken = [];
+    while (taken.length < counts[i]) {
+      if (!pools[type] || !pools[type].length) pools[type] = shuffle(BANK[type]);
+      const cand = pools[type].pop();
+      if (taken.includes(cand) && taken.length < BANK[type].length) continue;
+      taken.push(cand);
+    }
+    taken.forEach(prompt => sessionQueue.push({ word, category: wordCategory(word), prompt }));
+  });
+  sessionQueue = shuffle(sessionQueue);
+  // avoid showing the same sentence twice in a row
+  for (let i = 1; i < sessionQueue.length; i++) {
+    if (sessionQueue[i].prompt === sessionQueue[i-1].prompt) {
+      const j = sessionQueue.findIndex((q, k) => k > i && q.prompt !== sessionQueue[i].prompt);
+      if (j > -1) [sessionQueue[i], sessionQueue[j]] = [sessionQueue[j], sessionQueue[i]];
+    }
+  }
+
+  sessionTotal = sessionQueue.length;
+  sessionDone = 0;
+  showTab("practice");
+  loadNext();
+}
+
+function wordCategory(word) {
+  for (const [cat, words] of Object.entries(CONNECTORS)) {
+    if (words.includes(word)) return cat;
+  }
+  return "other";
+}
+
+function loadNext() {
+  if (sessionQueue.length === 0) {
+    showToast("🎉 Session complete! Check your progress.");
+    showTab("progress");
+    return;
+  }
+
+  currentItem  = sessionQueue.shift();
+  updateProgress();
+  currentScore = null;
+  audioBlob    = null;
+  audioURL     = null;
+  audioEl      = null;
+
+  // Reset UI
+  document.getElementById("targetWordDisplay").textContent = currentItem.word;
+  document.getElementById("targetTypeBadge").textContent   = currentItem.category;
+  document.getElementById("ideaA").textContent = currentItem.prompt.a;
+  document.getElementById("ideaB").textContent = currentItem.prompt.b;
+  document.getElementById("emojiA").textContent = currentItem.prompt.eA;
+  document.getElementById("emojiB").textContent = currentItem.prompt.eB;
+  document.querySelectorAll(".score-btn").forEach(b => b.className = "score-btn");
+  document.getElementById("playbackArea").classList.remove("visible");
+  document.getElementById("recordBtn").classList.remove("recording");
+  document.getElementById("recordBtn").textContent = "🎙️";
+  document.getElementById("recordLabel").textContent = "Tap to Record";
+  document.getElementById("recordTimer").textContent = "";
+  stopRecordTimer();
+
+  // Scaffold
+  const box = document.getElementById("scaffoldBox");
+  const txt = document.getElementById("scaffoldText");
+  const hint = document.getElementById("scaffoldHint");
+  const bankEl = document.getElementById("wordBank");
+  document.getElementById("practiceScreen").classList.toggle("lvl3", scaffoldLevel === 3);
+  bankEl.innerHTML = "";
+  bankSolved = false; bankTries = 0;
+  hint.textContent = "💡 Try starting with…";
+  if (scaffoldLevel === 1) {
+    txt.textContent = starterFor(currentItem.word, currentItem.prompt);
+    box.classList.add("visible");
+  } else if (scaffoldLevel === 2) {
+    txt.textContent = `Use the word: "${currentItem.word}"`;
+    box.classList.add("visible");
+  } else {
+    // Level 3: choose the best connector from a word bank of 5
+    txt.textContent = "";
+    hint.textContent = "👆 Tap the best word to join the two ideas";
+    makeBank(currentItem.word).forEach(w => {
+      const b = document.createElement("button");
+      b.className = "bank-btn";
+      b.textContent = w;
+      b.onclick = () => pickBank(w, b);
+      bankEl.appendChild(b);
+    });
+    box.classList.add("visible");
+  }
+
+  // Color banner based on category
+  const banner = document.getElementById("targetBanner");
+  const colors = {
+    causal:      ["#2BBFB0","#1E9A8D"],
+    concessive:  ["#FF6B6B","#C0392B"],
+    temporal:    ["#FFB347","#E67E22"],
+    conditional: ["#A78BFA","#7C3AED"],
+  };
+  const [c1, c2] = colors[currentItem.category] || colors.causal;
+  banner.style.background = `linear-gradient(135deg, ${c1}, ${c2})`;
+  setTimeout(fitPractice, 0);
+
+  // Level 3 hides the answer: neutral banner instead of the target word
+  const lvl3 = scaffoldLevel === 3;
+  document.getElementById("targetLabel").textContent = lvl3 ? "WORD BANK CHALLENGE" : "TARGET CONNECTOR";
+  if (lvl3) {
+    document.getElementById("targetWordDisplay").textContent = "Which word fits best?";
+    document.getElementById("targetTypeBadge").textContent = "Level 3";
+    banner.style.background = "linear-gradient(135deg, #2BBFB0, #1E9A8D)";
+  }
+}
+
+let bankSolved = false, bankTries = 0;
+
+// Shrinks the practice screen's text/spacing just enough that nothing needs scrolling
+function fitPractice() {
+  const el = document.getElementById("practiceScreen");
+  if (!el || !el.classList.contains("active")) return;
+  let k = 1;
+  el.style.setProperty("--k", k);
+  while (el.scrollHeight > el.clientHeight + 1 && k > 0.45) {
+    k = Math.round((k - 0.04) * 100) / 100;
+    el.style.setProperty("--k", k);
+  }
+}
+window.addEventListener("resize", fitPractice);
+window.addEventListener("load", fitPractice);
+let sessionTotal = 0, sessionDone = 0;
+
+function updateProgress() {
+  document.getElementById("progressLabel").textContent = `Sentence ${sessionDone + 1} of ${sessionTotal}`;
+  document.getElementById("progressFill").style.width = (sessionTotal ? (sessionDone / sessionTotal) * 100 : 0) + "%";
+}
+
+function pickBank(w, btn) {
+  if (bankSolved || btn.disabled) return;
+  bankTries++;
+  if (w === currentItem.word) {
+    bankSolved = true;
+    btn.classList.add("right");
+    document.querySelectorAll(".bank-btn").forEach(b => { if (b !== btn) b.disabled = true; });
+    document.getElementById("scaffoldHint").textContent = "✅ Great choice! Now say the whole sentence:";
+    document.getElementById("scaffoldText").textContent = starterFor(currentItem.word, currentItem.prompt);
+    playSound("correct");
+    fitPractice();
+  } else {
+    btn.classList.add("wrong");
+    btn.disabled = true;
+    playSound("incorrect");
+  }
+}
+
+function nextCard() {
+  if (scaffoldLevel === 3 && !bankSolved) { showToast("Choose the best word first!"); return; }
+  if (!currentScore) { showToast("Please score the attempt first!"); return; }
+  logAttempt();
+  sessionDone++;
+  loadNext();
+}
+
+function skipCard() {
+  sessionQueue.push(currentItem); // push to end
+  loadNext();
+  showToast("Card moved to end of queue.");
+}
+
+function logAttempt() {
+  sessionLog.push({
+    word:     currentItem.word,
+    category: currentItem.category,
+    promptA:  currentItem.prompt.a,
+    promptB:  currentItem.prompt.b,
+    score:    currentScore,
+    notes:    scaffoldLevel === 3 ? `Word bank: ${bankTries === 1 ? "correct on 1st try" : bankTries + " tries"}` : "",
+    time:     new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})
+  });
+  updateStats();
+}
+
+// ══ SCORING ═══════════════════════════════════════════════════════════
+
+function setScore(score, btn) {
+  currentScore = score;
+  document.querySelectorAll(".score-btn").forEach(b => b.className = "score-btn");
+  btn.classList.add(score);
+  if (score === "correct") { spawnConfetti(); playSound("correct"); }
+  else if (score === "incorrect") playSound("incorrect");
+}
+
+// ══ SOUNDS (synthesized, no audio files needed) ═══════════════════════
+
+let audioCtx = null;
+let soundOn  = true;
+
+function toggleSound(btn) {
+  soundOn = !soundOn;
+  btn.textContent = soundOn ? "🔊 Sound" : "🔇 Muted";
+}
+
+function tone(freq, start, dur, type, vol, slideTo) {
+  const t0 = audioCtx.currentTime + start;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, t0);
+  if (slideTo) osc.frequency.linearRampToValueAtTime(slideTo, t0 + dur);
+  gain.gain.setValueAtTime(0.0001, t0);
+  gain.gain.exponentialRampToValueAtTime(vol, t0 + 0.02);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  osc.connect(gain).connect(audioCtx.destination);
+  osc.start(t0);
+  osc.stop(t0 + dur + 0.05);
+}
+
+function playSound(kind) {
+  if (!soundOn) return;
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    if (kind === "correct") {
+      // Bright rising fanfare: C5 E5 G5 C6, then a sparkly chord
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, i * 0.11, 0.25, "triangle", 0.25));
+      [1046.5, 1318.5, 1568].forEach(f => tone(f, 0.48, 0.55, "sine", 0.16));
+    } else if (kind === "incorrect") {
+      // Gentle, low "wah-wah" descending buzz
+      tone(311, 0,    0.30, "sawtooth", 0.12, 277);
+      tone(262, 0.32, 0.50, "sawtooth", 0.12, 196);
+    }
+  } catch (e) { /* audio unavailable — fail silently */ }
+}
+
+// ══ RECORDING ═════════════════════════════════════════════════════════
+
+async function toggleRecord() {
+  if (isRecording) {
+    stopRecording();
+  } else {
+    await startRecording();
+  }
+}
+
+async function startRecording() {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    audioChunks  = [];
+    mediaRecorder = new MediaRecorder(stream);
+    mediaRecorder.ondataavailable = e => { if (e.data.size > 0) audioChunks.push(e.data); };
+    mediaRecorder.onstop = () => {
+      audioBlob = new Blob(audioChunks, { type: "audio/webm" });
+      audioURL  = URL.createObjectURL(audioBlob);
+      audioEl   = new Audio(audioURL);
+      showPlayback();
+      stream.getTracks().forEach(t => t.stop());
+    };
+    mediaRecorder.start();
+    isRecording = true;
+    recSeconds  = 0;
+    document.getElementById("recordBtn").classList.add("recording");
+    document.getElementById("recordBtn").textContent = "⏹️";
+    document.getElementById("recordLabel").textContent = "Recording… tap to stop";
+    recInterval = setInterval(() => {
+      recSeconds++;
+      document.getElementById("recordTimer").textContent = formatTime(recSeconds);
+    }, 1000);
+  } catch {
+    // Microphone not available — simulate for demo
+    simulateRecording();
+  }
+}
+
+function stopRecording() {
+  if (mediaRecorder && mediaRecorder.state !== "inactive") mediaRecorder.stop();
+  isRecording = false;
+  stopRecordTimer();
+  document.getElementById("recordBtn").classList.remove("recording");
+  document.getElementById("recordBtn").textContent = "🎙️";
+  document.getElementById("recordLabel").textContent = "Tap to Record Again";
+}
+
+function stopRecordTimer() {
+  clearInterval(recInterval);
+  recInterval = null;
+}
+
+function simulateRecording() {
+  // Demo mode: fake a 3-second recording
+  isRecording  = true;
+  recSeconds   = 0;
+  document.getElementById("recordBtn").classList.add("recording");
+  document.getElementById("recordBtn").textContent = "⏹️";
+  document.getElementById("recordLabel").textContent = "Recording… (demo mode)";
+  recInterval = setInterval(() => {
+    recSeconds++;
+    document.getElementById("recordTimer").textContent = formatTime(recSeconds);
+    if (recSeconds >= 3) {
+      stopRecordTimer();
+      isRecording = false;
+      document.getElementById("recordBtn").classList.remove("recording");
+      document.getElementById("recordBtn").textContent = "🎙️";
+      document.getElementById("recordLabel").textContent = "Demo recording saved ✓";
+      document.getElementById("recordTimer").textContent = "";
+      showPlaybackDemo(3);
+    }
+  }, 1000);
+}
+
+function showPlayback() {
+  const dur = recSeconds;
+  document.getElementById("playbackDuration").textContent = formatTime(dur);
+  document.getElementById("playbackArea").classList.add("visible"); fitPractice();
+}
+
+function showPlaybackDemo(dur) {
+  document.getElementById("playbackDuration").textContent = formatTime(dur);
+  document.getElementById("playbackArea").classList.add("visible"); fitPractice();
+}
+
+function playRecording() {
+  if (audioEl) {
+    // Real recording
+    const fill = document.getElementById("waveformFill");
+    document.getElementById("playBtn").textContent = "⏸️";
+    const dur = audioEl.duration || recSeconds || 3;
+    let elapsed = 0;
+    audioEl.currentTime = 0;
+    audioEl.play();
+    clearInterval(playInterval);
+    playInterval = setInterval(() => {
+      elapsed += 0.1;
+      fill.style.width = Math.min(100, (elapsed / dur) * 100) + "%";
+      if (elapsed >= dur) {
+        clearInterval(playInterval);
+        fill.style.width = "0%";
+        document.getElementById("playBtn").textContent = "▶";
+      }
+    }, 100);
+  } else {
+    // Demo playback animation
+    const fill = document.getElementById("waveformFill");
+    const dur  = 3;
+    let elapsed = 0;
+    document.getElementById("playBtn").textContent = "⏸️";
+    clearInterval(playInterval);
+    playInterval = setInterval(() => {
+      elapsed += 0.1;
+      fill.style.width = Math.min(100, (elapsed / dur) * 100) + "%";
+      if (elapsed >= dur) {
+        clearInterval(playInterval);
+        fill.style.width = "0%";
+        document.getElementById("playBtn").textContent = "▶";
+      }
+    }, 100);
+  }
+}
+
+// ══ PROGRESS ══════════════════════════════════════════════════════════
+
+function updateStats() {
+  const total   = sessionLog.length;
+  const correct = sessionLog.filter(l => l.score === "correct").length;
+  const partial = sessionLog.filter(l => l.score === "partial").length;
+  const pct     = total ? Math.round(((correct + partial * .5) / total) * 100) : 0;
+
+  document.getElementById("statTotal").textContent   = total;
+  document.getElementById("statCorrect").textContent = correct;
+  document.getElementById("statPartial").textContent = partial;
+  document.getElementById("statPct").textContent     = pct + "%";
+
+  const area = document.getElementById("logArea");
+  if (sessionLog.length === 0) {
+    area.innerHTML = `<div class="empty-state"><div class="big">📝</div><p>No attempts yet — start a session!</p></div>`;
+    return;
+  }
+  const rows = [...sessionLog].reverse().map(l => `
+    <tr>
+      <td><strong>${l.word}</strong></td>
+      <td style="color:var(--muted);font-size:.85rem">${l.promptA}<br>${l.promptB}</td>
+      <td><span class="badge badge-${l.score}">${l.score}</span></td>
+      <td style="color:var(--muted);font-size:.82rem">${l.notes || "—"}</td>
+      <td style="color:var(--muted);font-size:.82rem">${l.time}</td>
+    </tr>
+  `).join("");
+  area.innerHTML = `
+    <table class="log-table">
+      <thead><tr><th>Word</th><th>Prompt</th><th>Score</th><th>Notes</th><th>Time</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+}
+
+function clearLog() {
+  if (!confirm("Clear all session data?")) return;
+  sessionLog = [];
+  updateStats();
+}
+
+// ══ TABS ══════════════════════════════════════════════════════════════
+
+function showTab(tab) {
+  document.getElementById("setupScreen").className    = tab === "setup"     ? "" : "hidden";
+  document.getElementById("practiceScreen").className = tab === "practice"  ? "active" : "";
+  document.getElementById("progressScreen").className = tab === "progress"  ? "active" : "";
+}
+
+// ══ HELPERS ═══════════════════════════════════════════════════════════
+
+function formatTime(s) {
+  return `${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
+}
+function capitalize(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2400);
+}
+
+function spawnConfetti() {
+  const colors = ["#2BBFB0","#FF6B6B","#FFB347","#A78BFA","#27AE60"];
+  for (let i = 0; i < 28; i++) {
+    const el = document.createElement("div");
+    el.className = "confetti-piece";
+    el.style.left = Math.random() * 100 + "vw";
+    el.style.top  = "-10px";
+    el.style.background = colors[Math.floor(Math.random() * colors.length)];
+    el.style.animationDelay = (Math.random() * .5) + "s";
+    el.style.transform = `rotate(${Math.random()*360}deg)`;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 2000);
+  }
+}
+
+// ══ BOOT ══════════════════════════════════════════════════════════════
+
+buildChips();
+updateStartLabel();
+updateStats();
+</script>
+</body>
+</html>
