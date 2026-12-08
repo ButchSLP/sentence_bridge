@@ -592,6 +592,32 @@
   #practiceScreen .playback-area { padding: calc(var(--k) * 6px) 10px; }
   #practiceScreen .score-btn { font-size: calc(var(--k) * clamp(.95rem, 2.4vh, 1.3rem)); padding: calc(var(--k) * clamp(6px, 1.6vh, 14px)) 12px; }
   #practiceScreen .btn-next, #practiceScreen .btn-skip { font-size: calc(var(--k) * 1rem); padding: calc(var(--k) * clamp(6px, 1.4vh, 12px)) 16px; }
+  /* ── Bridge-building progress ── */
+  .bridge-bank { font-size: calc(var(--k, 1) * clamp(1.2rem, 3vh, 1.8rem)); }
+  .bridge { position: relative; flex: 1; display: flex; align-items: flex-end; height: calc(var(--k, 1) * clamp(28px, 5.4vh, 44px)); }
+  .planks { display: flex; gap: 2px; width: 100%; height: calc(var(--k, 1) * clamp(10px, 2vh, 16px)); }
+  .plank { flex: 1; background: #E3EEEC; border-radius: 3px; transition: background .4s; }
+  .plank.done { background: linear-gradient(#FFC95C, #E39A1F); animation: pop .35s ease; }
+  .plank.miss { background: repeating-linear-gradient(45deg, #D9C7B0, #D9C7B0 4px, #EADFCF 4px, #EADFCF 8px); }
+  .walker { position: absolute; bottom: calc(var(--k, 1) * clamp(8px, 1.7vh, 13px)); left: 0; transform: translateX(-50%) scaleX(-1);
+            font-size: calc(var(--k, 1) * clamp(1.3rem, 3.4vh, 2rem)); transition: left .6s ease; line-height: 1; }
+
+  /* ── Finish screen ── */
+  .finish-overlay { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(30,60,70,.5); z-index: 40; padding: 12px; }
+  .finish-overlay.show { display: flex; }
+  .confetti-piece { z-index: 60; }
+  .finish-card { background: #fff; border-radius: 24px; text-align: center; width: 100%; max-width: 580px;
+                 padding: clamp(14px, 3vh, 30px) clamp(18px, 4vw, 44px); box-shadow: 0 12px 40px rgba(0,0,0,.25); animation: pop .4s ease; }
+  .finish-emoji { font-size: clamp(3rem, 10vh, 5rem); line-height: 1.1; }
+  .finish-title { font-family: 'Fredoka One', cursive; font-size: clamp(1.5rem, 4.2vh, 2.3rem); color: var(--teal-dk); margin: 4px 0; }
+  .finish-sub { font-weight: 700; color: var(--muted); font-size: clamp(1rem, 2.4vh, 1.3rem); }
+  .finish-stars { font-size: clamp(1.8rem, 5.5vh, 3rem); margin: clamp(6px, 1.4vh, 14px) 0; letter-spacing: 6px; }
+  .finish-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+  .finish-btn { font-family: inherit; font-weight: 800; cursor: pointer; border: 3px solid var(--teal); background: var(--teal); color: #fff;
+                border-radius: 14px; padding: clamp(8px, 1.6vh, 14px) 18px; font-size: clamp(.95rem, 2.2vh, 1.15rem); transition: transform .15s; }
+  .finish-btn:hover { transform: translateY(-2px); }
+  .finish-btn.alt { background: #fff; color: var(--teal-dk); }
+  .finish-btn.hot { background: #FFB347; border-color: #E39A1F; color: #5A3A00; }
 </style>
 </head>
 <body>
@@ -669,8 +695,9 @@
     <!-- Progress -->
     <div class="progress-wrap">
       <span class="progress-label" id="progressLabel">Sentence 1 of 10</span>
-      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
-      <span class="progress-flag">🏁</span>
+      <span class="bridge-bank">🏝️</span>
+      <div class="bridge"><div class="planks" id="planks"></div><span class="walker" id="walker">🚶</span></div>
+      <span class="bridge-bank">🏁</span>
     </div>
 
     <!-- Idea Cards -->
@@ -739,10 +766,6 @@
         <div class="stat-label">Correct</div>
       </div>
       <div class="stat-card">
-        <div class="stat-num" id="statPartial" style="color:#F39C12">0</div>
-        <div class="stat-label">Partial</div>
-      </div>
-      <div class="stat-card">
         <div class="stat-num" id="statPct">0%</div>
         <div class="stat-label">Accuracy</div>
       </div>
@@ -762,6 +785,21 @@
     </div>
   </div>
 
+</div>
+
+<div class="finish-overlay" id="finishOverlay">
+  <div class="finish-card">
+    <div class="finish-emoji" id="finishEmoji">🌉</div>
+    <div class="finish-title" id="finishTitle"></div>
+    <div class="finish-sub" id="finishSub"></div>
+    <div class="finish-stars" id="finishStars"></div>
+    <div class="finish-actions">
+      <button class="finish-btn hot" id="reviewBtn" onclick="reviewMissed()">🔁 Review missed</button>
+      <button class="finish-btn" onclick="playAgain()">🔄 Play again</button>
+      <button class="finish-btn alt" onclick="seeProgress()">📊 See progress</button>
+      <button class="finish-btn alt" onclick="newSetup()">⚙️ New setup</button>
+    </div>
+  </div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -1071,6 +1109,7 @@ function startSession() {
 
   sessionTotal = sessionQueue.length;
   sessionDone = 0;
+  roundResults = [];
   showTab("practice");
   loadNext();
 }
@@ -1084,8 +1123,7 @@ function wordCategory(word) {
 
 function loadNext() {
   if (sessionQueue.length === 0) {
-    showToast("🎉 Session complete! Check your progress.");
-    showTab("progress");
+    showFinish();
     return;
   }
 
@@ -1099,10 +1137,13 @@ function loadNext() {
   // Reset UI
   document.getElementById("targetWordDisplay").textContent = currentItem.word;
   document.getElementById("targetTypeBadge").textContent   = currentItem.category;
-  document.getElementById("ideaA").textContent = currentItem.prompt.a;
-  document.getElementById("ideaB").textContent = currentItem.prompt.b;
-  document.getElementById("emojiA").textContent = currentItem.prompt.eA;
-  document.getElementById("emojiB").textContent = currentItem.prompt.eB;
+  // Randomly choose which clause appears first (left) and which second (right)
+  if (currentItem.flip === undefined) currentItem.flip = Math.random() < 0.5;
+  const pr = currentItem.prompt, f = currentItem.flip;
+  document.getElementById("ideaA").textContent  = f ? pr.b  : pr.a;
+  document.getElementById("ideaB").textContent  = f ? pr.a  : pr.b;
+  document.getElementById("emojiA").textContent = f ? pr.eB : pr.eA;
+  document.getElementById("emojiB").textContent = f ? pr.eA : pr.eB;
   document.querySelectorAll(".score-btn").forEach(b => b.className = "score-btn");
   document.getElementById("playbackArea").classList.remove("visible");
   document.getElementById("recordBtn").classList.remove("recording");
@@ -1177,11 +1218,19 @@ function fitPractice() {
 }
 window.addEventListener("resize", fitPractice);
 window.addEventListener("load", fitPractice);
-let sessionTotal = 0, sessionDone = 0;
+let sessionTotal = 0, sessionDone = 0, roundResults = [], missedItems = [];
 
 function updateProgress() {
   document.getElementById("progressLabel").textContent = `Sentence ${sessionDone + 1} of ${sessionTotal}`;
-  document.getElementById("progressFill").style.width = (sessionTotal ? (sessionDone / sessionTotal) * 100 : 0) + "%";
+  const planks = document.getElementById("planks");
+  planks.innerHTML = "";
+  for (let i = 0; i < sessionTotal; i++) {
+    const d = document.createElement("div");
+    const r = roundResults[i];
+    d.className = "plank" + (r ? (r.score === "correct" ? " done" : " miss") : "");
+    planks.appendChild(d);
+  }
+  document.getElementById("walker").style.left = (sessionTotal ? (sessionDone / sessionTotal) * 100 : 0) + "%";
 }
 
 function pickBank(w, btn) {
@@ -1206,7 +1255,50 @@ function nextCard() {
   if (scaffoldLevel === 3 && !bankSolved) { showToast("Choose the best word first!"); return; }
   if (!currentScore) { showToast("Please score the attempt first!"); return; }
   logAttempt();
+  roundResults.push({ item: currentItem, score: currentScore });
   sessionDone++;
+  loadNext();
+}
+
+// ══ FINISH SCREEN ═════════════════════════════════════════════════════
+
+function showFinish() {
+  const total   = roundResults.length;
+  const correct = roundResults.filter(r => r.score === "correct").length;
+  const pct     = total ? Math.round((correct / total) * 100) : 0;
+  missedItems   = roundResults.filter(r => r.score !== "correct").map(r => r.item);
+
+  let emoji, title;
+  if (pct === 100)    { emoji = "🌉"; title = "Perfect! Every bridge is built!"; }
+  else if (pct >= 80) { emoji = "🎉"; title = "Great job building bridges!"; }
+  else if (pct >= 50) { emoji = "👏"; title = "Nice work! Your bridge is coming together."; }
+  else                { emoji = "💪"; title = "Good effort! Let's fix the wobbly planks."; }
+  const stars = pct >= 90 ? 3 : pct >= 60 ? 2 : 1;
+
+  document.getElementById("finishEmoji").textContent = emoji;
+  document.getElementById("finishTitle").textContent = title;
+  document.getElementById("finishSub").textContent   = `You built ${correct} of ${total} bridges correctly (${pct}%)`;
+  document.getElementById("finishStars").textContent = "⭐".repeat(stars) + "☆".repeat(3 - stars);
+  const rb = document.getElementById("reviewBtn");
+  rb.style.display = missedItems.length ? "" : "none";
+  rb.textContent = `🔁 Review missed (${missedItems.length})`;
+
+  document.getElementById("finishOverlay").classList.add("show");
+  playSound("finish");
+  spawnConfetti(); setTimeout(spawnConfetti, 500); setTimeout(spawnConfetti, 1000);
+}
+
+function closeFinish() { document.getElementById("finishOverlay").classList.remove("show"); }
+function playAgain()   { closeFinish(); startSession(); }
+function seeProgress() { closeFinish(); showTab("progress"); }
+function newSetup()    { closeFinish(); showTab("setup"); }
+function reviewMissed() {
+  closeFinish();
+  sessionQueue = shuffle(missedItems.map(it => ({ word: it.word, category: it.category, prompt: it.prompt })));
+  sessionTotal = sessionQueue.length;
+  sessionDone  = 0;
+  roundResults = [];
+  showTab("practice");
   loadNext();
 }
 
@@ -1220,8 +1312,8 @@ function logAttempt() {
   sessionLog.push({
     word:     currentItem.word,
     category: currentItem.category,
-    promptA:  currentItem.prompt.a,
-    promptB:  currentItem.prompt.b,
+    promptA:  currentItem.flip ? currentItem.prompt.b : currentItem.prompt.a,
+    promptB:  currentItem.flip ? currentItem.prompt.a : currentItem.prompt.b,
     score:    currentScore,
     notes:    scaffoldLevel === 3 ? `Word bank: ${bankTries === 1 ? "correct on 1st try" : bankTries + " tries"}` : "",
     time:     new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})
@@ -1273,6 +1365,10 @@ function playSound(kind) {
       // Bright rising fanfare: C5 E5 G5 C6, then a sparkly chord
       [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, i * 0.11, 0.25, "triangle", 0.25));
       [1046.5, 1318.5, 1568].forEach(f => tone(f, 0.48, 0.55, "sine", 0.16));
+    } else if (kind === "finish") {
+      // Longer, triumphant fanfare
+      [523.25, 659.25, 783.99, 1046.5, 1318.5, 1568].forEach((f, i) => tone(f, i * 0.12, 0.3, "triangle", 0.25));
+      [1046.5, 1318.5, 1568, 2093].forEach(f => tone(f, 0.8, 0.9, "sine", 0.15));
     } else if (kind === "incorrect") {
       // Gentle, low "wah-wah" descending buzz
       tone(311, 0,    0.30, "sawtooth", 0.12, 277);
@@ -1410,12 +1506,10 @@ function playRecording() {
 function updateStats() {
   const total   = sessionLog.length;
   const correct = sessionLog.filter(l => l.score === "correct").length;
-  const partial = sessionLog.filter(l => l.score === "partial").length;
-  const pct     = total ? Math.round(((correct + partial * .5) / total) * 100) : 0;
+  const pct     = total ? Math.round((correct / total) * 100) : 0;
 
   document.getElementById("statTotal").textContent   = total;
   document.getElementById("statCorrect").textContent = correct;
-  document.getElementById("statPartial").textContent = partial;
   document.getElementById("statPct").textContent     = pct + "%";
 
   const area = document.getElementById("logArea");
@@ -1428,13 +1522,12 @@ function updateStats() {
       <td><strong>${l.word}</strong></td>
       <td style="color:var(--muted);font-size:.85rem">${l.promptA}<br>${l.promptB}</td>
       <td><span class="badge badge-${l.score}">${l.score}</span></td>
-      <td style="color:var(--muted);font-size:.82rem">${l.notes || "—"}</td>
       <td style="color:var(--muted);font-size:.82rem">${l.time}</td>
     </tr>
   `).join("");
   area.innerHTML = `
     <table class="log-table">
-      <thead><tr><th>Word</th><th>Prompt</th><th>Score</th><th>Notes</th><th>Time</th></tr></thead>
+      <thead><tr><th>Word</th><th>Prompt</th><th>Score</th><th>Time</th></tr></thead>
       <tbody>${rows}</tbody>
     </table>`;
 }
